@@ -1,0 +1,59 @@
+import streamlit as st
+
+# --- APP CONFIGURATION ---
+st.set_page_config(page_title="Farm-to-Table Market", page_icon="🍅")
+
+# --- DATABASE OF PRODUCE ---
+# In a real app, this would come from a Google Sheet or Database
+produce_data = [
+    {"name": "Heirloom Tomatoes", "price": 4.50, "unit": "lb", "category": "Vegetables", "icon": "🍅"},
+    {"name": "Organic Kale", "price": 3.00, "unit": "bunch", "category": "Vegetables", "icon": "🥬"},
+    {"name": "Honeycrisp Apples", "price": 2.50, "unit": "lb", "category": "Fruits", "icon": "🍎"},
+    {"name": "Fresh Strawberries", "price": 5.00, "unit": "pint", "category": "Fruits", "icon": "🍓"},
+    {"name": "Sweet Corn", "price": 1.00, "unit": "ear", "category": "Vegetables", "icon": "🌽"},
+    {"name": "Blueberries", "price": 4.00, "unit": "pint", "category": "Fruits", "icon": "🫐"},
+]
+
+# --- SESSION STATE (The Shopping Bucket) ---
+if 'bucket' not in st.session_state:
+    st.session_state.bucket = []
+
+# --- HEADER ---
+st.title("👨‍🌾 Local Farmer's Market")
+st.markdown("Select your fresh harvest below and add it to your bucket.")
+
+# --- TABS FOR CATEGORIES ---
+tab1, tab2 = st.tabs(["🛒 Shop Produce", "🧺 Your Bucket List"])
+
+with tab1:
+    st.subheader("Available Today")
+    
+    # Create a grid for products
+    cols = st.columns(2)
+    for i, item in enumerate(produce_data):
+        with cols[i % 2]:
+            st.info(f"{item['icon']} **{item['name']}**")
+            st.write(f"Price: ${item['price']:.2f} per {item['unit']}")
+            if st.button(f"Add to Bucket", key=f"btn_{i}"):
+                st.session_state.bucket.append(item)
+                st.toast(f"Added {item['name']}!")
+
+with tab2:
+    st.subheader("Items in your Bucket")
+    if not st.session_state.bucket:
+        st.write("Your bucket is empty! Go back to the shop to add fresh items.")
+    else:
+        total_price = 0
+        for idx, cart_item in enumerate(st.session_state.bucket):
+            col_a, col_b = st.columns([3, 1])
+            col_a.write(f"{cart_item['icon']} {cart_item['name']}")
+            col_b.write(f"${cart_item['price']:.2f}")
+            total_price += cart_item['price']
+        
+        st.divider()
+        st.markdown(f"### **Total: ${total_price:.2f}**")
+        
+        if st.button("Proceed to Checkout"):
+            st.balloons()
+            st.success("Order Sent! The farmer is preparing your harvest.")
+            st.session_state.bucket = [] # Clear cart after checkout
